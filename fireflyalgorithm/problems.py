@@ -17,11 +17,13 @@ def ackley(x):
 
 
 def alpine1(x):
-    return np.sum(np.abs(np.sin(x) + 0.1 * x))
+    return np.sum(np.abs(x * np.sin(x) + 0.1 * x))
 
 
 def alpine2(x):
-    return np.prod(np.sqrt(x) * np.sin(x))
+    # Alpine N.2 is defined in the literature as a maximization problem;
+    # it is negated here so that it can be minimized.
+    return -np.prod(np.sqrt(x) * np.sin(x))
 
 
 def cigar(x):
@@ -29,7 +31,9 @@ def cigar(x):
 
 
 def cosine_mixture(x):
-    return -0.1 * np.sum(np.cos(5 * np.pi * x)) - np.sum(x**2)
+    # Cosine Mixture is defined in the literature as a maximization problem;
+    # it is negated here so that it can be minimized.
+    return np.sum(x**2) - 0.1 * np.sum(np.cos(5 * np.pi * x))
 
 
 def csendes(x):
@@ -58,7 +62,8 @@ def katsuura(x):
     i = np.arange(1, dim + 1)
     scaled = 2.0**k * x
     inner = np.abs(scaled - np.round(scaled)) * (2.0 ** (-k))
-    return np.prod(np.sum(inner, axis=0) * i + 1)
+    terms = (1 + i * np.sum(inner, axis=0)) ** (10 / dim**1.2)
+    return 10 / dim**2 * np.prod(terms) - 10 / dim**2
 
 
 def levy(x):
@@ -113,6 +118,8 @@ def pinter(x):
 
 
 def powell(x):
+    if len(x) % 4 != 0:
+        raise ValueError("Powell function requires the dimension to be a multiple of 4")
     x1 = x[0::4]
     x2 = x[1::4]
     x3 = x[2::4]
@@ -149,6 +156,8 @@ def salomon(x):
 
 
 def schaffer2(x):
+    if len(x) != 2:
+        raise ValueError("Schaffer2 function is only defined for 2 dimensions")
     return (
         0.5
         + (np.sin(x[0] ** 2 - x[1] ** 2) ** 2 - 0.5)
@@ -157,6 +166,8 @@ def schaffer2(x):
 
 
 def schaffer4(x):
+    if len(x) != 2:
+        raise ValueError("Schaffer4 function is only defined for 2 dimensions")
     return (
         0.5
         + (np.cos(np.sin(abs(x[0] ** 2 - x[1] ** 2))) ** 2 - 0.5)
