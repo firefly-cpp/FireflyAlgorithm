@@ -103,6 +103,12 @@ class TestProblems(TestCase):
         x = np.array([2 ** -((2**i - 2) / 2**i) for i in range(1, 6)])
         self.assertAlmostEqual(dixon_price(x), 0.0)
 
+    def test_dixon_price_non_optimum(self):
+        # (1-1)^2 + 2*(2*5^2 - 1)^2 + 3*(2*0^2 - 5)^2 + 4*0 + 5*0
+        x = np.array([1.0, 5.0, 0.0, 0.0, 0.0])
+        self.assertAlmostEqual(dixon_price(x), 4877.0)
+        self.assertAlmostEqual(dixon_price(np.zeros(2)), 1.0)
+
     def test_griewank(self):
         x = np.zeros(5)
         self.assertAlmostEqual(griewank(x), 0.0)
@@ -111,9 +117,29 @@ class TestProblems(TestCase):
         x = np.zeros(5)
         self.assertAlmostEqual(katsuura(x), 1.0)
 
+    def test_katsuura_non_optimum(self):
+        # for x_i = 1/3, |2^j x_i - round(2^j x_i)| = 1/3 for every j
+        dim = 3
+        x = np.full(dim, 1 / 3)
+        s = (1 / 3) * (1 - 2.0**-32)
+        expected = np.prod([1 + i * s for i in range(1, dim + 1)])
+        self.assertAlmostEqual(katsuura(x), expected)
+        self.assertGreaterEqual(katsuura(np.array([0.3, -1.7, 2.2])), 1.0)
+
     def test_levy(self):
         x = np.full(5, 1)
         self.assertAlmostEqual(levy(x), 0.0)
+
+    def test_levy_non_optimum(self):
+        # x_i = 0 -> w_i = 0.75
+        dim = 5
+        w = 0.75
+        expected = (
+            np.sin(np.pi * w) ** 2
+            + (dim - 1) * (w - 1) ** 2 * (1 + 10 * np.sin(np.pi * w + 1) ** 2)
+            + (w - 1) ** 2 * (1 + np.sin(2 * np.pi * w) ** 2)
+        )
+        self.assertAlmostEqual(levy(np.zeros(dim)), expected)
 
     def test_michalewicz(self):
         x = np.array([2.20290552014618, 1.57079632677565])
@@ -208,6 +234,16 @@ class TestProblems(TestCase):
     def test_whitley(self):
         x = np.full(5, 1)
         self.assertAlmostEqual(whitley(x), 0.0)
+
+    def test_whitley_non_optimum(self):
+        # x_i = 0 -> y_ij = 100*(0 - 0)^2 + (1 - 0)^2 = 1 for all i, j
+        dim = 4
+        expected = dim**2 * (1 / 4000 - np.cos(1) + 1)
+        self.assertAlmostEqual(whitley(np.zeros(dim)), expected)
+        # x = [2, 1]: y_11 = 401, y_12 = 900, y_21 = 101, y_22 = 0
+        y = np.array([401.0, 900.0, 101.0, 0.0])
+        expected = np.sum(y**2 / 4000 - np.cos(y) + 1)
+        self.assertAlmostEqual(whitley(np.array([2.0, 1.0])), expected)
 
     def test_zakharov(self):
         x = np.zeros(5)

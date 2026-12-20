@@ -39,8 +39,8 @@ def csendes(x):
 
 def dixon_price(x):
     dim = len(x)
-    indices = np.arange(2, dim)
-    val = np.sum(indices * (2 * x[2:] ** 2 - x[1 : dim - 1]) ** 2)
+    indices = np.arange(2, dim + 1)
+    val = np.sum(indices * (2 * x[1:] ** 2 - x[:-1]) ** 2)
     return (x[0] - 1) ** 2 + val
 
 
@@ -56,7 +56,8 @@ def katsuura(x):
     dim = len(x)
     k = np.atleast_2d(np.arange(1, 33)).T
     i = np.arange(1, dim + 1)
-    inner = np.round(2**k * x) * (2.0 ** (-k))
+    scaled = 2.0**k * x
+    inner = np.abs(scaled - np.round(scaled)) * (2.0 ** (-k))
     return np.prod(np.sum(inner, axis=0) * i + 1)
 
 
@@ -64,7 +65,7 @@ def levy(x):
     w = 1 + (x - 1) / 4
     wi = w[:-1]
     term1 = np.sin(np.pi * w[0]) ** 2
-    term2 = np.sum((wi - 1) ** 2 * (1 + 10 * np.sin(np.pi * wi + 1)))
+    term2 = np.sum((wi - 1) ** 2 * (1 + 10 * np.sin(np.pi * wi + 1) ** 2))
     term3 = (w[-1] - 1) ** 2 * (1 + np.sin(2 * np.pi * w[-1]) ** 2)
     return term1 + term2 + term3
 
@@ -217,7 +218,7 @@ def whitley(x):
     xi = x
     xj = np.atleast_2d(x).T
 
-    temp = 100 * ((xi**2) - xj) + (1 - xj) ** 2
+    temp = 100 * ((xi**2) - xj) ** 2 + (1 - xj) ** 2
     inner = (temp**2 / 4000) - np.cos(temp) + 1
     return np.sum(np.sum(inner, axis=0))
 
